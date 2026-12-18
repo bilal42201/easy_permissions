@@ -61,7 +61,9 @@ class _PermissionDashboardState extends State<PermissionDashboard> {
   }
 
   Future<void> _refreshStatuses() async {
+    if (!mounted) return;
     final results = await EasyPermissions.checkStatus();
+    if (!mounted) return;
     setState(() {
       _statuses = results;
       _loading = false;
@@ -70,12 +72,12 @@ class _PermissionDashboardState extends State<PermissionDashboard> {
 
   Future<void> _askPermission(String key) async {
     await EasyPermissions.askPermission(key);
-    _refreshStatuses();
+    await _refreshStatuses();
   }
 
   Future<void> _askAll() async {
     await EasyPermissions.ask();
-    _refreshStatuses();
+    await _refreshStatuses();
   }
 
   @override
