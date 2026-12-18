@@ -74,6 +74,7 @@ void main(List<String> args) async {
   // 2. Process iOS
   await _processIOS(config);
 
+  if (exitCode != 0) return;
   print('✅ Easy Permissions Setup Complete! Run "flutter pub get" if needed.');
 }
 
@@ -308,6 +309,7 @@ Future<void> _processIOS(Map<String, dynamic> config) async {
 }
 
 void logError(String msg) {
+  exitCode = 1;
   print('\x1B[31m❌ [Error] $msg\x1B[0m');
 }
 

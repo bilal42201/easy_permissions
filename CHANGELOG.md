@@ -1,3 +1,8 @@
+## Unreleased
+
+* Report a nonzero exit status when native setup encounters malformed XML or
+  a missing manifest or plist root. Missing platform files still only warn.
+
 ## 0.0.2
 
 * Updated `permission_handler`, `args`, `path`, and `xml` dependencies to latest stable versions.
