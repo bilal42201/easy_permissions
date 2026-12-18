@@ -1,30 +1,51 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:easy_permissions_manager/easy_permissions_manager.dart';
+import 'package:example/main.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:example/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('dashboard shows enabled permissions and their status', (
+    tester,
+  ) async {
+    EasyPermissions.init({
+      'camera': {'required': true},
+      'location': {'required': false},
+      'microphone': {'required': true},
+    });
+    addTearDown(() => EasyPermissions.init({}));
+
+    const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return call.arguments == Permission.camera.value
+          ? PermissionStatus.granted.index
+          : PermissionStatus.denied.index;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
     await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 5),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(calls.map((call) => call.method), [
+      'checkPermissionStatus',
+      'checkPermissionStatus',
+    ]);
+    expect(
+      calls.map((call) => call.arguments),
+      unorderedEquals([Permission.camera.value, Permission.microphone.value]),
+    );
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Microphone'), findsOneWidget);
+    expect(find.text('Location'), findsNothing);
+    expect(find.text('Granted'), findsOneWidget);
+    expect(find.text('Not Granted'), findsOneWidget);
+    expect(find.text('Ask'), findsOneWidget);
+    expect(find.text('Request All'), findsOneWidget);
   });
 }
