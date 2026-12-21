@@ -16,7 +16,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos lib test
+      - run: flutter analyze --no-fatal-infos lib test bin
       - run: flutter test --no-pub
       - name: Exercise web permission handling in Chrome
         run: flutter test --no-pub --platform chrome test/runtime_test.dart
@@ -26,3 +26,5 @@ jobs:
       - name: Check permission dashboard
         working-directory: example
         run: flutter test --no-pub
+      - name: Check setup CLI help without modifying the host project
+        run: dart run bin/setup.dart --help
