@@ -20,3 +20,9 @@ jobs:
       - run: flutter test --no-pub
       - name: Exercise web permission handling in Chrome
         run: flutter test --no-pub --platform chrome test/runtime_test.dart
+      - name: Install example dependencies
+        working-directory: example
+        run: flutter pub get
+      - name: Check permission dashboard
+        working-directory: example
+        run: flutter test --no-pub
