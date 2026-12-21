@@ -52,7 +52,9 @@ class PermissionDashboard extends StatefulWidget {
   State<PermissionDashboard> createState() => _PermissionDashboardState();
 }
 
-class _PermissionDashboardState extends State<PermissionDashboard> {
+class _PermissionDashboardState extends State<PermissionDashboard>
+    with WidgetsBindingObserver {
+  int _refreshId = 0;
   Map<String, PermissionResult> _statuses = {};
   final Set<String> _loadingKeys = {};
   bool _loading = true;
@@ -60,13 +62,26 @@ class _PermissionDashboardState extends State<PermissionDashboard> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _refreshStatuses();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshStatuses();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<void> _refreshStatuses() async {
     if (!mounted) return;
+    final id = ++_refreshId;
     final results = await EasyPermissions.checkStatusDetailed();
-    if (!mounted) return;
+    if (!mounted || id != _refreshId) return;
     setState(() {
       _statuses = results;
       _loading = false;
