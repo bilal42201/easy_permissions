@@ -27,7 +27,7 @@ Requires Dart 3.11+ and Flutter 3.24+; use current stable Flutter for the exampl
 
     ```yaml
     dependencies:
-      easy_permissions_manager: ^0.0.7
+      easy_permissions_manager: ^0.0.9
     ```
 
 2.  Run `flutter pub get`.

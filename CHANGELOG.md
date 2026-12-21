@@ -1,3 +1,7 @@
+## 0.0.9
+
+- Label ungranted permissions as “Not Granted” in the example dashboard. The library API is unchanged.
+
 ## 0.0.8
 
 - Skip the setup success message after native configuration errors.
