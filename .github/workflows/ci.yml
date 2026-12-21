@@ -18,3 +18,5 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos lib test
       - run: flutter test --no-pub
+      - name: Exercise web permission handling in Chrome
+        run: flutter test --no-pub --platform chrome test/runtime_test.dart
