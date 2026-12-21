@@ -103,15 +103,7 @@ void main(List<String> rawArgs) async {
   final bool removeUnused = rawArgs.contains('--remove-unused');
   final bool verbose = rawArgs.contains('--verbose');
 
-  String configPath = 'assets/easy_permissions.json';
-  for (int i = 0; i < rawArgs.length; i++) {
-    if (rawArgs[i] == '--config' && i + 1 < rawArgs.length) {
-      configPath = rawArgs[i + 1];
-    }
-    if (rawArgs[i].startsWith('--config=')) {
-      configPath = rawArgs[i].substring('--config='.length);
-    }
-  }
+  String? configPath;
 
   if (rawArgs.contains('--help') || rawArgs.contains('-h')) {
     _printHelp();
@@ -120,14 +112,21 @@ void main(List<String> rawArgs) async {
 
   for (int i = 0; i < rawArgs.length; i++) {
     final arg = rawArgs[i];
-    if (arg == '--config') {
-      if (++i >= rawArgs.length || rawArgs[i].startsWith('--')) {
+    if (arg == '--config' || arg.startsWith('--config=')) {
+      if (configPath != null) {
+        logError('Specify --config only once.');
+        return;
+      }
+      final path = arg == '--config'
+          ? (++i < rawArgs.length ? rawArgs[i] : '')
+          : arg.substring('--config='.length);
+      if (path.trim().isEmpty || path.startsWith('--')) {
         logError('--config requires a file path.');
         return;
       }
+      configPath = path;
       continue;
     }
-    if (arg.startsWith('--config=') && arg.substring(9).isNotEmpty) continue;
     if (!['--dry-run', '--remove-unused', '--verbose'].contains(arg)) {
       logError('Unknown option: $arg');
       return;
@@ -137,6 +136,7 @@ void main(List<String> rawArgs) async {
   logInfo('🚀 Starting Easy Permissions Setup...');
   if (dryRun) logInfo('   (dry-run mode — no files will be written)');
 
+  configPath ??= 'assets/easy_permissions.json';
   final configFile = File(configPath);
   if (!configFile.existsSync()) {
     logError('Configuration file not found at $configPath');
@@ -534,7 +534,7 @@ USAGE
   dart run easy_permissions_manager:setup [options]
 
 OPTIONS
-  --config <path>    Path to the JSON config file.
+  --config <path>    Path to the JSON config file. Specify once.
                      Default: assets/easy_permissions.json
 
   --dry-run          Show what would be changed without writing any files.
